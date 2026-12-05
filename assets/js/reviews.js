@@ -15,12 +15,13 @@
 		var styles = getComputedStyle( list );
 		var rowHeight = parseFloat( styles.gridAutoRows ) || 1;
 		var rowGap = parseFloat( styles.rowGap ) || 0;
+		var cardGap = parseFloat( styles.columnGap ) || 0;
 		Array.prototype.forEach.call( list.children, function ( card ) {
 			card.style.gridRowEnd = 'auto';
 		} );
 		Array.prototype.forEach.call( list.children, function ( card ) {
 			var height = card.getBoundingClientRect().height;
-			var span = Math.max( 1, Math.ceil( ( height + rowGap ) / ( rowHeight + rowGap ) ) );
+			var span = Math.max( 1, Math.ceil( ( height + cardGap + rowGap ) / ( rowHeight + rowGap ) ) );
 			card.style.gridRowEnd = 'span ' + span;
 		} );
 	}
@@ -36,6 +37,7 @@
 		widget.addEventListener( 'toggle', schedule, true );
 		widget.addEventListener( 'load', schedule, true );
 		window.addEventListener( 'resize', schedule );
+		if ( document.fonts && document.fonts.ready ) { document.fonts.ready.then( schedule ); }
 		layoutMasonry( widget );
 	}
 
