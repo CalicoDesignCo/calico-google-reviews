@@ -4,7 +4,7 @@ Tags: google reviews, testimonials
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.14.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ The plugin sends requests to Outscraper when imports or scheduled pulls run:
 Review displays include per-review source links where Google or an import supplies them.
 
 == Changelog ==
+
+= 1.14.1 =
+* Keep masonry card gaps consistent with the responsive Card gap setting, using one-pixel placement precision and recalculating after web fonts load.
+* Prevent global theme and Elementor button padding/minimum sizes from enlarging carousel navigation dots. Existing dot size and state controls are preserved.
 
 = 1.14.0 =
 * Submit Outscraper jobs asynchronously, save request IDs per location and retrieve completed results through bounded background checks.
