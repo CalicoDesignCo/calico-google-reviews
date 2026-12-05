@@ -110,7 +110,12 @@
 .cgr-carousel-dot {
 	width: 10px;
 	height: 10px;
-	padding: 0;
+	/* Theme/Elementor button padding must not enlarge the configured dot size. */
+	padding: 0 !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	box-sizing: border-box;
+	flex-shrink: 0;
 	border: 0;
 	border-radius: 50%;
 	background: #c5c9ce;
@@ -180,6 +185,9 @@
 	display: grid;
 	grid-template-columns: repeat(var(--cgr-cols, 3), minmax(0, 1fr));
 	grid-auto-rows: 1px;
+	/* Reserve vertical spacing in the span, without coarse gap-sized rows.
+	 * Override Elementor's generated gap shorthand, including existing CSS. */
+	row-gap: 0 !important;
 	align-items: start;
 }
 .cgr-layout-masonry .cgr-review { width: 100%; height: auto; margin: 0; align-self: start; }
