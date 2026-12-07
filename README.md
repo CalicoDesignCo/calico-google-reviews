@@ -1,6 +1,6 @@
 # Calico Google Reviews
 
-Version 1.14.1. A WordPress plugin for collecting, importing, managing and displaying Google reviews with Elementor widgets and multiple location profiles.
+Version 1.15.0. A WordPress plugin for collecting, importing, managing and displaying Google reviews with Elementor widgets and multiple location profiles.
 
 ## Installation
 
@@ -13,6 +13,8 @@ Version 1.12.0 adds native WordPress updates from stable public GitHub releases.
 Use Google Reviews > Sources to configure Outscraper API and location profiles. Manual entry and CSV import/export are also available. Full setup details and version history are in [readme.txt](readme.txt).
 
 Elementor includes Calico Google Reviews for cards, masonry or carousel layouts, pagination, and custom card elements; Calico Review Summary independently displays review totals, average rating, stored five-star counts and review links.
+
+To label a combined feed, select **All locations**, enable **Use custom card template**, and add **Location name** to Card elements. Drag it into position or toggle Show off. Its text comes from each review's assigned location name in Review Sources; unmatched reviews omit the label. Style its color and typography under **Style > Location name**. Existing templates remain unchanged until the element is added.
 
 ## Background imports
 

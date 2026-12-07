@@ -4,7 +4,7 @@ Tags: google reviews, testimonials
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.14.1
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ The plugin sends requests to Outscraper when imports or scheduled pulls run:
 Review displays include per-review source links where Google or an import supplies them.
 
 == Changelog ==
+
+= 1.15.0 =
+* Add an optional Location name custom card element, with show/hide, drag ordering, color and typography controls. Labels use each review's assigned Review Sources location, including legacy review aliases, in single-location and combined feeds.
 
 = 1.14.1 =
 * Keep masonry card gaps consistent with the responsive Card gap setting, using one-pixel placement precision and recalculating after web fonts load.
