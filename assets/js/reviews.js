@@ -16,13 +16,16 @@
 		var rowHeight = parseFloat( styles.gridAutoRows ) || 1;
 		var rowGap = parseFloat( styles.rowGap ) || 0;
 		var cardGap = parseFloat( styles.columnGap ) || 0;
-		Array.prototype.forEach.call( list.children, function ( card ) {
-			card.style.gridRowEnd = 'auto';
-		} );
-		Array.prototype.forEach.call( list.children, function ( card ) {
+		// Cards have natural heights (align-self:start), even with an existing
+		// span. Keep those spans while measuring so the document never collapses
+		// and clamps the reader's scroll position during a load-more update.
+		var cards = Array.prototype.slice.call( list.children );
+		var spans = cards.map( function ( card ) {
 			var height = card.getBoundingClientRect().height;
-			var span = Math.max( 1, Math.ceil( ( height + cardGap + rowGap ) / ( rowHeight + rowGap ) ) );
-			card.style.gridRowEnd = 'span ' + span;
+			return Math.max( 1, Math.ceil( ( height + cardGap + rowGap ) / ( rowHeight + rowGap ) ) );
+		} );
+		cards.forEach( function ( card, index ) {
+			card.style.gridRowEnd = 'span ' + spans[ index ];
 		} );
 	}
 
