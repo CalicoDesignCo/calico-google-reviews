@@ -268,8 +268,20 @@ final class CGR_Frontend {
 	private function review_items( array $reviews, array $settings, array $display, $offset ) {
 		$custom = 'yes' === $display['custom_template'];
 		$order  = $this->element_order( $display['elements'] );
+		$location_names = array();
+		if ( $custom && in_array( 'location_name', $order, true ) ) {
+			$locations = $this->api->get_locations();
+			// Canonical assignments take precedence over any shared legacy alias.
+			foreach ( $locations as $id => $location ) { $location_names[ 'location:' . $id ] = $location['location_name']; }
+			foreach ( $locations as $id => $location ) {
+				foreach ( $this->api->get_location_keys( $id ) as $key ) {
+					if ( ! isset( $location_names[ $key ] ) ) { $location_names[ $key ] = $location['location_name']; }
+				}
+			}
+		}
 		ob_start();
 		foreach ( $reviews as $index => $review ) {
+			$review['location_name'] = isset( $review['location_key'], $location_names[ $review['location_key'] ] ) ? $location_names[ $review['location_key'] ] : '';
 			$featured = 'spotlight' === $display['template'] && 0 === $index && ( 'pagination' === $display['loading_method'] || 0 === (int) $offset );
 			$this->review( $review, $settings, $featured, $custom, $order, $display );
 		}
@@ -378,10 +390,12 @@ final class CGR_Frontend {
 	}
 
 	private function review_part( $part, array $review, $date, $source_url, array $settings, array $display ) {
+		if ( 'location_name' === $part && '' === $review['location_name'] ) { return; }
 		echo '<div class="cgr-custom-part cgr-custom-' . esc_attr( $part ) . '">';
 		switch ( $part ) {
 			case 'avatar': $this->avatar( $review ); break;
 			case 'name': $this->name( $review ); break;
+			case 'location_name': echo '<span class="cgr-location-name">' . esc_html( $review['location_name'] ) . '</span>'; break;
 			case 'date': $this->date( $review, $date ); break;
 			case 'stars': echo $this->stars( (float) $review['rating'] ); break; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			case 'review': $this->review_text( $review, $settings, $display ); break;
@@ -429,7 +443,8 @@ final class CGR_Frontend {
 	}
 
 	private function element_order( $items ) {
-		$allowed = array( 'avatar', 'name', 'date', 'stars', 'review', 'reply', 'link' );
+		$defaults = array( 'avatar', 'name', 'date', 'stars', 'review', 'reply', 'link' );
+		$allowed = array_merge( $defaults, array( 'location_name' ) );
 		$order   = array();
 		if ( is_array( $items ) ) {
 			foreach ( $items as $item ) {
@@ -438,7 +453,7 @@ final class CGR_Frontend {
 				if ( $enabled && in_array( $element, $allowed, true ) && ! in_array( $element, $order, true ) ) { $order[] = $element; }
 			}
 		}
-		return empty( $order ) ? $allowed : $order;
+		return empty( $order ) ? $defaults : $order;
 	}
 
 	private function stars( $rating ) {

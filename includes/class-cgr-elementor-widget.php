@@ -55,7 +55,7 @@ final class CGR_Elementor_Widget extends Widget_Base {
 
 		$this->add_control( 'custom_template', array( 'label' => __( 'Use custom card template', 'calico-google-reviews' ), 'type' => Controls_Manager::SWITCHER, 'label_on' => __( 'Yes', 'calico-google-reviews' ), 'label_off' => __( 'No', 'calico-google-reviews' ), 'return_value' => 'yes', 'default' => 'no', 'separator' => 'before' ) );
 		$repeater = new Repeater();
-		$repeater->add_control( 'element', array( 'label' => __( 'Element', 'calico-google-reviews' ), 'type' => Controls_Manager::SELECT, 'default' => 'review', 'options' => array( 'avatar' => __( 'Avatar', 'calico-google-reviews' ), 'name' => __( 'Name', 'calico-google-reviews' ), 'date' => __( 'Date', 'calico-google-reviews' ), 'stars' => __( 'Stars', 'calico-google-reviews' ), 'review' => __( 'Review', 'calico-google-reviews' ), 'reply' => __( 'Response from Business', 'calico-google-reviews' ), 'link' => __( 'View on Google link', 'calico-google-reviews' ) ) ) );
+		$repeater->add_control( 'element', array( 'label' => __( 'Element', 'calico-google-reviews' ), 'type' => Controls_Manager::SELECT, 'default' => 'review', 'options' => array( 'avatar' => __( 'Avatar', 'calico-google-reviews' ), 'name' => __( 'Name', 'calico-google-reviews' ), 'location_name' => __( 'Location name', 'calico-google-reviews' ), 'date' => __( 'Date', 'calico-google-reviews' ), 'stars' => __( 'Stars', 'calico-google-reviews' ), 'review' => __( 'Review', 'calico-google-reviews' ), 'reply' => __( 'Response from Business', 'calico-google-reviews' ), 'link' => __( 'View on Google link', 'calico-google-reviews' ) ) ) );
 		$repeater->add_control( 'enabled', array( 'label' => __( 'Show', 'calico-google-reviews' ), 'type' => Controls_Manager::SWITCHER, 'return_value' => 'yes', 'default' => 'yes' ) );
 		$this->add_control(
 			'elements',
@@ -94,6 +94,7 @@ final class CGR_Elementor_Widget extends Widget_Base {
 		$this->end_controls_section();
 
 		$this->text_style_section( 'reviewer', __( 'Reviewer name', 'calico-google-reviews' ), '.cgr-reviewer-name' );
+		$this->text_style_section( 'location_name', __( 'Location name', 'calico-google-reviews' ), '.cgr-location-name' );
 		$this->text_style_section( 'date', __( 'Date', 'calico-google-reviews' ), '.cgr-date' );
 		$this->start_controls_section( 'style_stars', array( 'label' => __( 'Stars', 'calico-google-reviews' ), 'tab' => Controls_Manager::TAB_STYLE ) );
 		$this->add_control( 'star_color', array( 'label' => __( 'Filled color', 'calico-google-reviews' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .cgr-star-filled' => 'color: {{VALUE}};' ) ) );
