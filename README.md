@@ -1,6 +1,6 @@
 # Calico Google Reviews
 
-Version 1.15.0. A WordPress plugin for collecting, importing, managing and displaying Google reviews with Elementor widgets and multiple location profiles.
+Version 1.15.1. A WordPress plugin for collecting, importing, managing and displaying Google reviews with Elementor widgets and multiple location profiles.
 
 ## Installation
 
@@ -31,6 +31,8 @@ Enable Google Reviews > Credential Protection to start a renewable 90-day Outscr
 Notification email defaults to the WordPress Administration Email Address, with an optional override. WordPress cron and mail delivery must work for background checks and warning messages. Expiration is also enforced before API calls. Request budgets include failures/timeouts and do not guarantee provider billing. Anyone controlling the server can alter local protection; backups may retain credentials.
 
 ## Verification
+
+Version 1.15.1 fixes a masonry relayout that could briefly collapse the document and jump the page upward when loading more reviews. Existing spans remain in place while natural heights are measured; all updated spans are then applied together. The regression test models scroll clamping and checks appended, expanded and collapsed cards.
 
 Version 1.14.1 fixes uneven masonry spacing and carousel dots enlarged by global button styles. Masonry uses the responsive Card gap setting with less than one pixel of rounding; dots retain their existing Elementor size, color and radius controls.
 
