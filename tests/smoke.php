@@ -135,6 +135,41 @@ cgr_test_assert( false !== strpos( $second_markup, 'North Reviewer' ) && false =
 $all_locations_markup = $frontend->render( array( 'location' => 'all', 'source' => 'manual', 'limit' => 100 ) );
 cgr_test_assert( false !== strpos( $all_locations_markup, 'North Reviewer' ) && false !== strpos( $all_locations_markup, 'Manual Reviewer' ), 'Combined All locations feed did not include both locations.' );
 $location_options = $frontend->location_options();
+$label_display = array( 'location' => 'all', 'source' => 'manual', 'limit' => 100, 'custom_template' => 'yes', 'elements' => array( array( 'element' => 'location_name', 'enabled' => 'yes' ), array( 'element' => 'name', 'enabled' => 'yes' ) ) );
+$label_markup = $frontend->render( $label_display );
+preg_match_all( '/<article[^>]*>(.*?)<\/article>/s', $label_markup, $label_cards );
+$checked_north = false;
+$checked_legacy = false;
+foreach ( $label_cards[1] as $card ) {
+	if ( false !== strpos( $card, 'North Reviewer' ) ) {
+		cgr_test_assert( false !== strpos( $card, '<span class="cgr-location-name">North Location</span>' ) && strpos( $card, 'cgr-location-name' ) < strpos( $card, 'cgr-reviewer-name' ), 'Combined feed has incorrect location attribution or element order.' );
+		$checked_north = true;
+	}
+	if ( false !== strpos( $card, 'Legacy Alias' ) ) {
+		cgr_test_assert( false !== strpos( $card, esc_html( $api->get_locations()['primary']['location_name'] ) ) && false === strpos( $card, 'North Location' ), 'Legacy review alias received the wrong location name.' );
+		$checked_legacy = true;
+	}
+}
+cgr_test_assert( $checked_north && $checked_legacy, 'Location-label test did not exercise both location assignments.' );
+$label_display['elements'][0]['enabled'] = 'no';
+cgr_test_assert( false === strpos( $frontend->render( $label_display ), 'cgr-location-name' ), 'Hidden location name still appears.' );
+cgr_test_assert( false === strpos( $all_locations_markup, 'cgr-location-name' ), 'Location labels unexpectedly changed existing templates.' );
+$label_display['elements'][0]['enabled'] = 'yes';
+$label_display['loading_method'] = 'pagination';
+$label_display['limit'] = 1;
+$label_page = $frontend->render( $label_display );
+cgr_test_assert( false !== strpos( $label_page, 'location_name' ), 'Paginated feed dropped its location-label configuration.' );
+$sanitize_labels = new ReflectionMethod( CGR_Frontend::class, 'sanitize_client_config' );
+$sanitize_labels->setAccessible( true );
+$render_labels = new ReflectionMethod( CGR_Frontend::class, 'review_items' );
+$render_labels->setAccessible( true );
+$label_config = $sanitize_labels->invoke( $frontend, $label_display );
+$label_rows = $database->get_reviews( 'location:' . $second_location, 10 );
+$loaded_labels = $render_labels->invoke( $frontend, $label_rows, $api->get_settings(), $label_config, 1 );
+cgr_test_assert( false !== strpos( $loaded_labels, '<span class="cgr-location-name">North Location</span>' ), 'Loaded review batches lost their per-review location label.' );
+$label_rows[0]['location_key'] = 'location:missing-location';
+$unknown_labels = $render_labels->invoke( $frontend, $label_rows, $api->get_settings(), $label_config, 1 );
+cgr_test_assert( false === strpos( $unknown_labels, 'cgr-location-name' ) && false === strpos( $unknown_labels, 'cgr-custom-location_name' ), 'Unassigned review rendered a misleading or empty location label.' );
 cgr_test_assert( isset( $location_options['all'], $location_options['primary'], $location_options['north-location'] ), 'Elementor location choices are incomplete.' );
 $rating_summary = $database->get_rating_summary( $api->get_location_keys( 'primary' ) );
 cgr_test_assert( $rating_summary['total'] >= 8 && isset( $rating_summary['average'], $rating_summary['five_star'] ), 'Location-aware rating summary data was not calculated.' );
