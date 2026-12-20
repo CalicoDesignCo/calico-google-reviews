@@ -40,6 +40,17 @@ final class CGR_Frontend {
 	}
 	public function default_location_id() { return $this->api->get_default_location_id(); }
 
+	// Public combined feeds include configured locations. The admin library
+	// intentionally keeps an unrestricted All locations view for recovery.
+	private function display_location_keys( $location ) {
+		if ( 'all' !== $location ) { return $this->api->get_location_keys( $location ); }
+		$keys = array();
+		foreach ( $this->api->get_locations() as $id => $profile ) {
+			$keys = array_merge( $keys, $this->api->get_location_keys( $id ) );
+		}
+		return $keys ? array_values( array_unique( $keys ) ) : array( 'cgr:no-active-locations' );
+	}
+
 	public function render_shortcode( $attributes ) { return $this->render( $attributes ); }
 
 	public function render_summary( $attributes = array() ) {
@@ -64,7 +75,7 @@ final class CGR_Frontend {
 		$location   = sanitize_key( $attributes['location'] );
 		if ( 'all' !== $location && ! isset( $locations[ $location ] ) ) { $location = $this->api->get_default_location_id(); }
 
-		$location_keys = $this->api->get_location_keys( $location );
+		$location_keys = $this->display_location_keys( $location );
 		$stored_summary = $this->database->get_rating_summary( $location_keys );
 		$stored_total  = $stored_summary['total'];
 		$five_star     = $stored_summary['five_star'];
@@ -167,7 +178,7 @@ final class CGR_Frontend {
 		$location_id  = 'all' === $attributes['location'] || isset( $locations[ sanitize_key( $attributes['location'] ) ] ) ? sanitize_key( $attributes['location'] ) : $default_location;
 		$location_settings = 'all' === $location_id ? $default_location_settings : $this->api->get_location_settings( $location_id );
 		$review_settings = array_merge( $settings, $location_settings );
-		$location_keys = $this->api->get_location_keys( $location_id );
+		$location_keys = $this->display_location_keys( $location_id );
 		$source       = in_array( $attributes['source'], array( 'all', 'places', 'outscraper', 'business', 'csv', 'manual' ), true ) ? $attributes['source'] : $defaults['source'];
 		$template     = in_array( $attributes['template'], array( 'classic', 'minimal', 'quote', 'spotlight' ), true ) ? $attributes['template'] : 'classic';
 		$ratings      = is_array( $settings['visible_ratings'] ) ? $settings['visible_ratings'] : array( 1, 2, 3, 4, 5 );
@@ -242,7 +253,7 @@ final class CGR_Frontend {
 		$settings     = $this->api->get_settings();
 		$location_settings = 'all' === $config['location'] ? $this->api->get_location_settings() : $this->api->get_location_settings( $config['location'] );
 		$review_settings = array_merge( $settings, $location_settings );
-		$location_keys = $this->api->get_location_keys( $config['location'] );
+		$location_keys = $this->display_location_keys( $config['location'] );
 		$ratings      = is_array( $settings['visible_ratings'] ) ? $settings['visible_ratings'] : array( 1, 2, 3, 4, 5 );
 		$require_text = 'yes' === $settings['require_review_text'];
 		$page         = isset( $_POST['page'] ) ? max( 1, absint( $_POST['page'] ) ) : 1;
